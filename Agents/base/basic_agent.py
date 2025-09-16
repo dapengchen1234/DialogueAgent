@@ -1,7 +1,8 @@
 import sys
 import os
+from pathlib import Path
 
-sys.path.append(str(Path(__file__).parent.parent))
+sys.path.append(str(Path(__file__).parent.parent.parent))
 from utils import APIClient, ImageProcessor, ConfigManager, Logger
 
 
@@ -27,11 +28,12 @@ class BasicAgent:
         )
         
         # 创建日志器
-        self.logger = Logger("BasicAgent")
+        logger_config = self.config.get_logging_config()
+        self.logger = Logger("BasicAgent", logger_config.get("file"), logger_config.get("level"))
         
         self.logger.info("BasicAgent 初始化完成")
     
-    def call_api(self, text=None, image_path=None, messages=None, stream=True):
+    def call_api(self, text=None, image_path=None, messages=None, stream=False):
         """
         调用API接口
         
@@ -114,23 +116,25 @@ if __name__ == "__main__":
     # 创建代理实例
     agent = BasicAgent()
     
-    # 示例1: 纯文本输入
-    print("=== 纯文本示例 ===")
-    agent.call_api(text="写一个小情书", stream=True)
-    
-    # 示例2: 图片+文本输入
+    # # 示例1: 纯文本输入
+    # print("=== 纯文本示例 ===")
+    # result = agent.call_api(text="你好", stream=False)
+    # print(result)
+
+    # #示例2: 图片+文本输入
     # print("\n=== 图片+文本示例 ===")
-    # # agent.call_api(text="请描述这张图片", image_path="path/to/your/image.jpg", stream=True)
+    # result = agent.call_api(text="请描述这张图片", image_path="demo_data/P7.png", stream=False)
+    # print(result)
     
-    # # 示例3: 直接传入消息列表（保持向后兼容）
-    # print("\n=== 消息列表示例 ===")
-    # messages = [
-    #     {
-    #         "role": "user",
-    #         "content": "写一个小情书"
-    #     }
-    # ]
-    # agent.call_api(messages=messages, stream=True)
+    # 示例3: 直接传入消息列表（保持向后兼容）
+    print("\n=== 消息列表示例 ===")
+    messages = [
+        {
+            "role": "user",
+            "content": "写一个小情书"
+        }
+    ]
+    agent.call_api(messages=messages, stream=True)
     
     # # 示例4: 配置管理
     # print("\n=== 配置管理示例 ===")

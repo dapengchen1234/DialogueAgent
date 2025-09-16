@@ -8,7 +8,7 @@ import os
 from datetime import datetime
 from typing import Optional
 from pathlib import Path
-
+from typing import Any
 
 class Logger:
     """日志管理器"""
@@ -34,9 +34,17 @@ class Logger:
     
     def _setup_handlers(self, log_file: Optional[str] = None) -> None:
         """设置日志处理器"""
+        # 设置格式
+        formatter = logging.Formatter(
+            '%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+            datefmt='%Y-%m-%d %H:%M:%S'
+        )
+        
         # 控制台处理器
         console_handler = logging.StreamHandler()
         console_handler.setLevel(logging.INFO)
+        console_handler.setFormatter(formatter)
+        self.logger.addHandler(console_handler)
         
         # 文件处理器
         if log_file:
@@ -47,17 +55,6 @@ class Logger:
             
             file_handler = logging.FileHandler(log_file, encoding='utf-8')
             file_handler.setLevel(logging.DEBUG)
-        
-        # 设置格式
-        formatter = logging.Formatter(
-            '%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-            datefmt='%Y-%m-%d %H:%M:%S'
-        )
-        
-        console_handler.setFormatter(formatter)
-        self.logger.addHandler(console_handler)
-        
-        if log_file:
             file_handler.setFormatter(formatter)
             self.logger.addHandler(file_handler)
     
